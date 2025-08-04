@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Responsive Personal Portfolio (Tailwind)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+
+    <style type="text/tailwindcss">
+        @layer base {
+            :root {
+                --color-primary: #4a8e8e;
+                --color-secondary: #d1884f;
+                --color-background: #f5f2eb;
+                --color-text: #2c2c2c;
+                --color-muted-text: #6c6c6c;
+                --color-card-background: #ffffff;
+                --color-progress-background: #e0d9c4;
+                --color-input-background: #e0d9c4;
+            }
+
+            .dark {
+                --color-primary: #d1884f;
+                --color-secondary: #4a8e8e;
+                --color-background: #2c2c2c;
+                --color-text: #f5f2eb;
+                --color-muted-text: #a0a0a0;
+                --color-card-background: #3d3d3d;
+                --color-progress-background: #e0d9c4;
+                --color-input-background: #4a4a4a;
+            }
+        }
+
+        /* Custom styles that cannot be fully expressed with utility classes */
+        @layer components {
+            .bottom-nav-btn {
+                @apply flex flex-col items-center justify-center h-full text-[--color-primary] transition-colors duration-300;
+            }
+            .bottom-nav-btn.active {
+                @apply bg-[--color-progress-background] w-12 h-12 rounded-full text-[--color-secondary];
+            }
+            .bottom-nav-btn.active i {
+                @apply text-[--color-secondary];
+            }
+            .section-title {
+                @apply text-2xl font-bold mb-4 border-b-2 border-[--color-secondary] pb-2 inline-block;
+            }
+            .progress {
+                @apply h-5 bg-[--color-progress-background] rounded-full overflow-hidden;
+            }
+            .progress-bar {
+                @apply h-full bg-[--color-primary] transition-all duration-1000 ease-in-out;
+            }
+            
+        }
+        
+        /* Keyframes for pulse effect */
+        @keyframes pulse-once {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+        .animate-pulse-once {
+            animation: pulse-once 1s ease-in-out;
+        }
+
+        /* Animation classes for mobile */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        
+        .delay-100 {
+            animation-delay: 0.1s;
+        }
+        
+        .delay-200 {
+            animation-delay: 0.2s;
+        }
+        
+        .delay-400 {
+            animation-delay: 0.4s;
+        }
+
+    </style>
+</head>
+
+<body
+    class="bg-[--color-background] font-sans text-[--color-text] transition-colors duration-300 dark:bg-[--color-background] dark:text-[--color-text]"
+    style="scroll-behavior: smooth;">
+    <button id="btn-dark-mode-floating"
+        class="fixed top-5 right-5 z-50 md:hidden bg-[--color-card-background] dark:bg-[--color-card-background] rounded-full px-3 py-2 shadow-lg transition-colors duration-300"
+        onclick="toggleDarkMode()">
+        <i class="bi bi-moon text-[--color-primary] dark:text-[--color-secondary]"></i>
+    </button>
+
+    <div
+        class="fixed py-2 bottom-4 left-1/2 -translate-x-1/2 w-[90%] max-w-lg bg-[--color-card-background] rounded-2xl shadow-lg flex items-center justify-around z-50 md:hidden dark:bg-[--color-card-background]">
+        <button id="btn-about-section" class="bottom-nav-btn active" onclick="switchTab('about-section')">
+            <i class="bi bi-house-door-fill"></i>
+        </button>
+        <button id="btn-experience-section" class="bottom-nav-btn" onclick="switchTab('experience-section')">
+            <i class="bi bi-person-fill"></i>
+        </button>
+        <button id="btn-skills-section" class="bottom-nav-btn" onclick="switchTab('skills-section')">
+            <i class="bi bi-lightning-charge-fill"></i>
+        </button>
+        <button id="btn-projects-section" class="bottom-nav-btn" onclick="switchTab('projects-section')">
+            <i class="bi bi-kanban-fill"></i>
+        </button>
+
+        <button id="btn-contact-section"
+            class="bottom-nav-btn !bg-[--color-secondary] !text-white rounded-full px-5 py-2 !w-auto !h-auto"
+            onclick="switchTab('contact-section')">
+            <span class="text-white ml-2 text-sm md:text-base">Hire Me</span>
+        </button>
+    </div>
+
+    <div class="relative w-full pb-12 md:hidden">
+        <div id="about-section" class="tab-content active p-6 pb-10 transition-opacity duration-300 **mb-12**">
+            <div class="py-12">
+                <h5 class="text-lg text-[--color-primary] animate-fade-in-up">Welcome</h5>
+                <h1 class="text-4xl font-bold text-[--color-primary] animate-fade-in-up delay-200"><strong><span
+                            id="type-mobile"></span></strong></h1>
+                <p class="text-[--color-muted-text] dark:text-[--color-muted-text] mt-2 animate-fade-in-up delay-400">
+                    based in Los Angeles,
+                    California.</p>
+                <button onclick="switchTab('contact-section')"
+                    class="mt-4 inline-block px-6 py-2 border-2 border-[--color-primary] text-[--color-primary] rounded-lg font-bold hover:bg-[--color-primary] hover:text-white transition-colors duration-300 animate-pulse-once">
+                    Hire Me
+                </button>
+            </div>
+
+            <h2 class="section-title animate-fade-in-up">About Me</h2>
+            <p class="text-[--color-muted-text] dark:text-[--color-muted-text] mb-8 animate-fade-in-up delay-100">
+                Focused and enthusiastic
+                developer with a keen interest in software development and artificial intelligence. By comprehensive
+                exposure to the underlying concepts and applying them vividly to various projects, my love for these
+                domains came into being. I am a passionate individual who thrives to build and apply algorithms to solve
+                real-world industry problems.</p>
+
+            <div
+                class="grid grid-cols-1 md:grid-cols-2 gap-4 text-[--color-muted-text] dark:text-[--color-muted-text] animate-fade-in-up delay-200">
+                <p><i class="bi bi-cake2-fill text-[--color-primary] mr-2"></i> <strong>Birthday:</strong> 12 October
+                    1996</p>
+                <p><i class="bi bi-telephone-fill text-[--color-primary] mr-2"></i> <strong>Phone:</strong> +1
+                    480-401-8112</p>
+                <p><i class="bi bi-geo-alt-fill text-[--color-primary] mr-2"></i> <strong>City:</strong> Tempe, AZ</p>
+                <p><i class="bi bi-envelope-fill text-[--color-primary] mr-2"></i> <strong>Email:</strong>
+                    rajaprerak@gmail.com
+                </p>
+            </div>
+
+            <h2 class="section-title mt-12">Education</h2>
+            <div class="px-3">
+                <div
+                    class="bg-[--color-card-background] dark:bg-[--color-card-background] border-l-4 border-[--color-secondary] p-4 mb-4 rounded-lg shadow animate-fade-in-up delay-100">
+                    <h5 class="font-bold">Bachelor of Science in Computer Science</h5>
+                    <small class="text-[--color-muted-text] dark:text-[--color-muted-text]">2016 – 2020 | University of
+                        Dhaka</small>
+                    <p class="mt-2 text-[--color-muted-text] dark:text-[--color-muted-text]">Focused on Software
+                        Engineering, Artificial
+                        Intelligence, and Web Development. Participated in multiple software projects and hackathons.
+                    </p>
+                </div>
+                <div
+                    class="bg-[--color-card-background] dark:bg-[--color-card-background] border-l-4 border-[--color-secondary] p-4 rounded-lg shadow animate-fade-in-up delay-200">
+                    <h5 class="font-bold">Higher Secondary Certificate (HSC) – Science</h5>
+                    <small class="text-[--color-muted-text] dark:text-[--color-muted-text]">2014 – 2016 | Dhaka
+                        College</small>
+                    <p class="mt-2 text-[--color-muted-text] dark:text-[--color-muted-text]">Studied Physics, Chemistry,
+                        Mathematics and ICT.
+                        Achieved GPA 5.00.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="experience-section" class="tab-content hidden p-6 pb-10 transition-opacity duration-300 **mb-12**">
+            <h2 class="section-title mb-6 animate-fade-in-up">Experience</h2>
+            <div class="px-3">
+                <div
+                    class="bg-[--color-card-background] dark:bg-[--color-card-background] border-l-4 border-[--color-secondary] p-4 mb-4 rounded-lg shadow hover:translate-y-[-5px] transition-transform duration-200 animate-fade-in-up delay-100">
+                    <h5 class="font-bold">Software Engineer <span class="text-[--color-primary]">@ Tech Solutions
+                            Ltd.</span>
+                    </h5>
+                    <small class="text-[--color-muted-text] dark:text-[--color-muted-text]">Jan 2022 – Present | Dhaka,
+                        Bangladesh</small>
+                    <p class="mt-2 text-[--color-muted-text] dark:text-[--color-muted-text]">Worked on developing and
+                        maintaining web
+                        applications using <strong>Laravel</strong> and <strong>React</strong>. Implemented <strong>REST
+                            APIs</strong>, optimized <strong>database queries</strong>, and contributed to the
+                        <strong>CI/CD</strong> process.
+                    </p>
+                </div>
+                <div
+                    class="bg-[--color-card-background] dark:bg-[--color-card-background] border-l-4 border-[--color-primary] p-4 rounded-lg shadow hover:translate-y-[-5px] transition-transform duration-200 animate-fade-in-up delay-200">
+                    <h5 class="font-bold">Intern Developer <span class="text-[--color-primary]">@ XYZ IT Firm</span>
+                    </h5>
+                    <small class="text-[--color-muted-text] dark:text-[--color-muted-text]">June 2021 – Dec 2021 |
+                        Remote</small>
+                    <p class="mt-2 text-[--color-muted-text] dark:text-[--color-muted-text]">Assisted senior developers
+                        in creating frontend
+                        components using <strong>HTML</strong>, <strong>CSS</strong>, and <strong>JavaScript</strong>.
+                        Learned <strong>version control</strong> with Git and worked on real-time debugging.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="skills-section" class="tab-content hidden p-6 pb-10 transition-opacity duration-300 **mb-12**">
+            <h2 class="section-title mb-6 animate-fade-in-up">Skills</h2>
+            <div class="max-w-xl mx-auto animate-fade-in-up delay-100">
+                <div class="mb-4">
+                    <div class="flex justify-between mb-1"><span>Java</span><span>80%</span></div>
+                    <div class="progress">
+                        <div class="progress-bar bg-[--color-secondary]" style="width: 0%" data-value="80"></div>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <div class="flex justify-between mb-1"><span>Python</span><span>85%</span></div>
+                    <div class="progress">
+                        <div class="progress-bar bg-[--color-secondary]" style="width: 0%" data-value="85"></div>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <div class="flex justify-between mb-1"><span>PHP</span><span>80%</span></div>
+                    <div class="progress">
+                        <div class="progress-bar bg-[--color-secondary]" style="width: 0%" data-value="80"></div>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <div class="flex justify-between mb-1"><span>Laravel Framework</span><span>90%</span></div>
+                    <div class="progress">
+                        <div class="progress-bar bg-[--color-secondary]" style="width: 0%" data-value="90"></div>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <div class="flex justify-between mb-1"><span>SQL</span><span>85%</span></div>
+                    <div class="progress">
+                        <div class="progress-bar bg-[--color-secondary]" style="width: 0%" data-value="85"></div>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <div class="flex justify-between mb-1"><span>PostgreSQL</span><span>80%</span></div>
+                    <div class="progress">
+                        <div class="progress-bar bg-[--color-secondary]" style="width: 0%" data-value="80"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="projects-section" class="tab-content hidden p-6 pb-10 transition-opacity duration-300 **mb-12**">
+            <h2 class="section-title mb-6 animate-fade-in-up">Projects</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in-up delay-100">
+                <div class="bg-[--color-card-background] dark:bg-[--color-card-background] p-6 rounded-lg shadow-md">
+                    <h5 class="text-xl font-bold">Task Manager App</h5>
+                    <p class="text-[--color-muted-text] dark:text-[--color-muted-text] mt-2">A web application to manage
+                        daily tasks with user
+                        authentication, reminders, and progress tracking.</p>
+                    <div class="mt-4">
+                        <span
+                            class="inline-block bg-[--color-primary] text-white text-xs px-2 py-1 rounded-full mr-2">React</span>
+                        <span
+                            class="inline-block bg-[--color-primary] text-white text-xs px-2 py-1 rounded-full mr-2">Node.js</span>
+                        <span
+                            class="inline-block bg-[--color-primary] text-white text-xs px-2 py-1 rounded-full">MongoDB</span>
+                    </div>
+                    <div class="mt-4">
+                        <a href="https://example.com" target="_blank"
+                            class="inline-block px-4 py-2 border-2 border-[--color-primary] text-[--color-primary] rounded-lg hover:bg-[--color-primary] hover:text-white transition-colors duration-300">Live</a>
+                        <a href="https://github.com/yourname/task-manager" target="_blank"
+                            class="inline-block px-4 py-2 border-2 border-[--color-text] text-[--color-text] dark:border-[--color-muted-text] dark:text-[--color-muted-text] rounded-lg hover:bg-[--color-text] hover:text-white dark:hover:bg-[--color-muted-text] dark:hover:text-[--color-text] transition-colors duration-300 ml-2">Code</a>
+                    </div>
+                </div>
+                <div class="bg-[--color-card-background] dark:bg-[--color-card-background] p-6 rounded-lg shadow-md">
+                    <h5 class="text-xl font-bold">E-commerce Website</h5>
+                    <p class="text-[--color-muted-text] dark:text-[--color-muted-text] mt-2">A fully functional online
+                        shopping platform with
+                        payment integration and admin panel.</p>
+                    <div class="mt-4">
+                        <span
+                            class="inline-block bg-[--color-primary] text-white text-xs px-2 py-1 rounded-full mr-2">Laravel</span>
+                        <span
+                            class="inline-block bg-[--color-primary] text-white text-xs px-2 py-1 rounded-full mr-2">MySQL</span>
+                        <span
+                            class="inline-block bg-[--color-primary] text-white text-xs px-2 py-1 rounded-full">Bootstrap</span>
+                    </div>
+                    <div class="mt-4">
+                        <a href="https://example.com" target="_blank"
+                            class="inline-block px-4 py-2 border-2 border-[--color-primary] text-[--color-primary] rounded-lg hover:bg-[--color-primary] hover:text-white transition-colors duration-300">Live</a>
+                        <a href="https://github.com/yourname/ecommerce" target="_blank"
+                            class="inline-block px-4 py-2 border-2 border-[--color-text] text-[--color-text] dark:border-[--color-muted-text] dark:text-[--color-muted-text] rounded-lg hover:bg-[--color-text] hover:text-white dark:hover:bg-[--color-muted-text] dark:hover:text-[--color-text] transition-colors duration-300 ml-2">Code</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="contact-section" class="tab-content hidden p-6 transition-opacity duration-300 **mb-12**">
+            <h2 class="section-title mb-6 animate-fade-in-up">Let's Talk</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div
+                    class="bg-[--color-card-background] dark:bg-[--color-card-background] text-[--color-text] dark:text-[--color-text] p-6 rounded-lg shadow-md h-full">
+                    <h5 class="text-xl text-[--color-secondary] font-bold mb-4">Contact Info</h5>
+                    <p class="mb-2"><i class="bi bi-envelope-fill mr-2 text-[--color-primary]"></i> yourmail@example.com
+                    </p>
+                    <p class="mb-2"><i class="bi bi-phone-fill mr-2 text-[--color-primary]"></i> +880 1234-567890</p>
+                    <p class="mb-2"><i class="bi bi-geo-alt-fill mr-2 text-[--color-primary]"></i> Dhaka, Bangladesh</p>
+                    <p><i class="bi bi-globe mr-2 text-[--color-primary]"></i> www.yourwebsite.com</p>
+                </div>
+                <div
+                    class="bg-[--color-card-background] dark:bg-[--color-card-background] text-[--color-text] dark:text-[--color-text] p-6 rounded-lg shadow-md">
+                    <h5 class="text-xl text-[--color-secondary] font-bold mb-4">Send a Message</h5>
+                    <form action="" method="POST">
+                        <div class="mb-4">
+                            <label for="name" class="block text-sm font-medium">Your Name</label>
+                            <input type="text"
+                                class="mt-1 block w-full bg-[--color-input-background] dark:bg-[--color-input-background] border border-[#a0a0a0] rounded-md shadow-sm p-2 focus:ring-[--color-secondary] focus:border-[--color-secondary] text-[--color-text] dark:text-white"
+                                id="name" name="name" required />
+                        </div>
+                        <div class="mb-4">
+                            <label for="email" class="block text-sm font-medium">Your Email</label>
+                            <input type="email"
+                                class="mt-1 block w-full bg-[--color-input-background] dark:bg-[--color-input-background] border border-[#a0a0a0] rounded-md shadow-sm p-2 focus:ring-[--color-secondary] focus:border-[--color-secondary] text-[--color-text] dark:text-white"
+                                id="email" name="_replyto" required />
+                        </div>
+                        <div class="mb-4">
+                            <label for="message" class="block text-sm font-medium">Message</label>
+                            <textarea
+                                class="mt-1 block w-full bg-[--color-input-background] dark:bg-[--color-input-background] border border-[#a0a0a0] rounded-md shadow-sm p-2 focus:ring-[--color-secondary] focus:border-[--color-secondary] text-[--color-text] dark:text-white"
+                                id="message" rows="4" name="message" required></textarea>
+                        </div>
+                        <button type="submit"
+                            class="w-full bg-[--color-secondary] text-white font-bold py-2 rounded-lg hover:bg-[#e0985f] transition-colors duration-300">
+                            <i class="bi bi-send-fill mr-2"></i> Send Message
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <nav
+        class="sticky top-0 z-40 hidden md:block bg-[--color-card-background] dark:bg-[--color-card-background] shadow-md">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <a href="#" class="text-2xl font-bold text-[--color-text] dark:text-[--color-text]">My Portfolio</a>
+            <ul class="flex space-x-6">
+                <li><a href="#about-section-desktop"
+                        class="text-[--color-muted-text] dark:text-[--color-muted-text] hover:text-[--color-secondary] transition-colors duration-300">About
+                        Me</a></li>
+                <li><a href="#experience-section-desktop"
+                        class="text-[--color-muted-text] dark:text-[--color-muted-text] hover:text-[--color-secondary] transition-colors duration-300">Experience
+                        Section</a></li>
+                <li><a href="#skills-section-desktop"
+                        class="text-[--color-muted-text] dark:text-[--color-muted-text] hover:text-[--color-secondary] transition-colors duration-300">Skills</a>
+                </li>
+                <li><a href="#projects-section-desktop"
+                        class="text-[--color-muted-text] dark:text-[--color-muted-text] hover:text-[--color-secondary] transition-colors duration-300">Projects</a>
+                </li>
+                <li><a href="#contact-section-desktop"
+                        class="text-[--color-muted-text] dark:text-[--color-muted-text] hover:text-[--color-secondary] transition-colors duration-300">Contact</a>
+                </li>
+                <li><button onclick="toggleDarkMode()"
+                        class="text-[--color-muted-text] dark:text-[--color-muted-text] hover:text-[--color-secondary] transition-colors duration-300"><i
+                            class="bi bi-moon"></i></button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-8 hidden md:block">
+        <section id="about-section-desktop"
+            class="py-12 invisible text-center opacity-0 translate-y-10 transition-all duration-700">
+            <div class="py-12">
+                <h5 class="text-lg text-[--color-primary]">Welcome</h5>
+                <h1 class="text-5xl font-bold text-[--color-primary]"><strong><span id="type"></span></strong></h1>
+                <p class="text-[--color-muted-text] dark:text-[--color-muted-text] mt-2">based in Los Angeles,
+                    California.</p>
+                <a href="#contact-section-desktop"
+                    class="mt-4 inline-block px-8 py-3 border-2 border-[--color-primary] text-[--color-primary] rounded-lg font-bold hover:bg-[--color-primary] hover:text-white transition-colors duration-300 animate-pulse-once">Hire
+                    Me</a>
+            </div>
+
+            <h2 class="section-title">About Me</h2>
+            <p class="max-w-3xl mx-auto text-[--color-muted-text] dark:text-[--color-muted-text] mb-8">Focused and
+                enthusiastic
+                developer
+                with a keen
+                interest in software development and artificial intelligence. By comprehensive exposure to the
+                underlying concepts and applying them vividly to various projects, my love for these domains came into
+                being. I am a passionate individual who thrives to build and apply algorithms to solve real-world
+                industry problems.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-[--color-muted-text] dark:text-[--color-muted-text]">
+                <p><i class="bi bi-cake2-fill text-[--color-primary] mr-2"></i> <strong>Birthday:</strong> 12 October
+                    1996</p>
+                <p><i class="bi bi-telephone-fill text-[--color-primary] mr-2"></i> <strong>Phone:</strong> +1
+                    480-401-8112</p>
+                <p><i class="bi bi-geo-alt-fill text-[--color-primary] mr-2"></i> <strong>City:</strong> Tempe, AZ</p>
+                <p><i class="bi bi-envelope-fill text-[--color-primary] mr-2"></i> <strong>Email:</strong>
+                    rajaprerak@gmail.com
+                </p>
+            </div>
+
+
+            <h2 class="section-title mt-12">Education</h2>
+            <div class="max-w-2xl mx-auto px-3">
+                <div
+                    class="bg-[--color-card-background] dark:bg-[--color-card-background] border-l-4 border-[--color-secondary] p-4 mb-4 rounded-lg shadow">
+                    <div class="text-start">
+                        <h5 class="font-bold">Bachelor of Science in Computer Science</h5>
+                        <small class="text-[--color-muted-text] dark:text-[--color-muted-text]">2016 – 2020 | University
+                            of
+                            Dhaka</small>
+                        <p class="mt-2 text-[--color-muted-text] dark:text-[--color-muted-text]">Focused on Software
+                            Engineering, Artificial
+                            Intelligence, and Web Development. Participated in multiple software projects and
+                            hackathons.
+                        </p>
+                    </div>
+                </div>
+                <div
+                    class="bg-[--color-card-background] dark:bg-[--color-card-background] border-l-4 border-[--color-secondary] p-4 rounded-lg shadow">
+                    <div class="text-start">
+                        <h5 class="font-bold">Higher Secondary Certificate (HSC) – Science</h5>
+                        <small class="text-[--color-muted-text] dark:text-[--color-muted-text]">2014 – 2016 | Dhaka
+                            College</small>
+                        <p class="mt-2 text-[--color-muted-text] dark:text-[--color-muted-text]">Studied Physics,
+                            Chemistry,
+                            Mathematics and ICT.
+                            Achieved GPA 5.00.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="experience-section-desktop"
+            class="py-12 invisible text-center opacity-0 translate-y-10 transition-all duration-700">
+            <h2 class="section-title text-start mb-12">Experience</h2>
+            <div class="max-w-2xl mx-auto px-3">
+                <div
+                    class="bg-[--color-card-background] dark:bg-[--color-card-background] border-l-4 border-[--color-secondary] p-4 mb-4 rounded-lg shadow hover:translate-y-[-5px] transition-transform duration-200">
+                    <div class="text-start">
+                        <h5 class="font-bold">Software Engineer <span class="text-[--color-primary]">@ Tech Solutions
+                                Ltd.</span>
+                        </h5>
+                        <small class="text-[--color-muted-text] dark:text-[--color-muted-text]">Jan 2022 – Present |
+                            Dhaka,
+                            Bangladesh</small>
+                        <p class="mt-2 text-[--color-muted-text] dark:text-[--color-muted-text]">Worked on developing
+                            and
+                            maintaining web
+                            applications using <strong>Laravel</strong> and <strong>React</strong>. Implemented
+                            <strong>REST
+                                APIs</strong>, optimized <strong>database queries</strong>, and contributed to the
+                            <strong>CI/CD</strong> process.
+                        </p>
+                    </div>
+                </div>
+                <div
+                    class="bg-[--color-card-background] dark:bg-[--color-card-background] border-l-4 border-[--color-primary] p-4 rounded-lg shadow hover:translate-y-[-5px] transition-transform duration-200">
+                    <div class="text-start">
+                        <h5 class="font-bold">Intern Developer <span class="text-[--color-primary]">@ XYZ IT Firm</span>
+                        </h5>
+                        <small class="text-[--color-muted-text] dark:text-[--color-muted-text]">June 2021 – Dec 2021 |
+                            Remote</small>
+                        <p class="mt-2 text-[--color-muted-text] dark:text-[--color-muted-text]">Assisted senior
+                            developers
+                            in creating frontend
+                            components using <strong>HTML</strong>, <strong>CSS</strong>, and
+                            <strong>JavaScript</strong>.
+                            Learned <strong>version control</strong> with Git and worked on real-time debugging.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="skills-section-desktop"
+            class="py-12 invisible text-center opacity-0 translate-y-10 transition-all duration-700">
+            <h2 class="section-title mb-12">Skills</h2>
+            <div class="max-w-2xl mx-auto">
+                <div class="mb-4">
+                    <div class="flex justify-between mb-1"><span>Java</span><span>80%</span></div>
+                    <div class="progress">
+                        <div class="progress-bar bg-[--color-secondary]" style="width: 0%" data-value="80"></div>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <div class="flex justify-between mb-1"><span>Python</span><span>85%</span></div>
+                    <div class="progress">
+                        <div class="progress-bar bg-[--color-secondary]" style="width: 0%" data-value="85"></div>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <div class="flex justify-between mb-1"><span>PHP</span><span>80%</span></div>
+                    <div class="progress">
+                        <div class="progress-bar bg-[--color-secondary]" style="width: 0%" data-value="80"></div>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <div class="flex justify-between mb-1"><span>Laravel Framework</span><span>90%</span></div>
+                    <div class="progress">
+                        <div class="progress-bar bg-[--color-secondary]" style="width: 0%" data-value="90"></div>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <div class="flex justify-between mb-1"><span>SQL</span><span>85%</span></div>
+                    <div class="progress">
+                        <div class="progress-bar bg-[--color-secondary]" style="width: 0%" data-value="85"></div>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <div class="flex justify-between mb-1"><span>PostgreSQL</span><span>80%</span></div>
+                    <div class="progress">
+                        <div class="progress-bar bg-[--color-secondary]" style="width: 0%" data-value="80"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="projects-section-desktop"
+            class="py-12 invisible text-center opacity-0 translate-y-10 transition-all duration-700">
+            <h2 class="section-title mb-12">Projects</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-[--color-card-background] dark:bg-[--color-card-background] p-6 rounded-lg shadow-md">
+                    <div class="text-start">
+                        <h5 class="text-xl font-bold">Task Manager App</h5>
+                        <p class="text-[--color-muted-text] dark:text-[--color-muted-text] mt-2">A web application to
+                            manage
+                            daily tasks with user
+                            authentication, reminders, and progress tracking.</p>
+                        <div class="mt-4">
+                            <span
+                                class="inline-block bg-[--color-primary] text-white text-xs px-2 py-1 rounded-full mr-2">React</span>
+                            <span
+                                class="inline-block bg-[--color-primary] text-white text-xs px-2 py-1 rounded-full mr-2">Node.js</span>
+                            <span
+                                class="inline-block bg-[--color-primary] text-white text-xs px-2 py-1 rounded-full">MongoDB</span>
+                        </div>
+                        <div class="mt-4">
+                            <a href="https://example.com" target="_blank"
+                                class="inline-block px-4 py-2 border-2 border-[--color-primary] text-[--color-primary] rounded-lg hover:bg-[--color-primary] hover:text-white transition-colors duration-300">Live</a>
+                            <a href="https://github.com/yourname/task-manager" target="_blank"
+                                class="inline-block px-4 py-2 border-2 border-[--color-text] text-[--color-text] dark:border-[--color-muted-text] dark:text-[--color-muted-text] rounded-lg hover:bg-[--color-text] hover:text-white dark:hover:bg-[--color-muted-text] dark:hover:text-[--color-text] transition-colors duration-300 ml-2">Code</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-[--color-card-background] dark:bg-[--color-card-background] p-6 rounded-lg shadow-md">
+                    <div class="text-start">
+                        <h5 class="text-xl font-bold">E-commerce Website</h5>
+                        <p class="text-[--color-muted-text] dark:text-[--color-muted-text] mt-2">A fully functional
+                            online
+                            shopping platform with
+                            payment integration and admin panel.</p>
+                        <div class="mt-4">
+                            <span
+                                class="inline-block bg-[--color-primary] text-white text-xs px-2 py-1 rounded-full mr-2">Laravel</span>
+                            <span
+                                class="inline-block bg-[--color-primary] text-white text-xs px-2 py-1 rounded-full mr-2">MySQL</span>
+                            <span
+                                class="inline-block bg-[--color-primary] text-white text-xs px-2 py-1 rounded-full">Bootstrap</span>
+                        </div>
+                        <div class="mt-4">
+                            <a href="https://example.com" target="_blank"
+                                class="inline-block px-4 py-2 border-2 border-[--color-primary] text-[--color-primary] rounded-lg hover:bg-[--color-primary] hover:text-white transition-colors duration-300">Live</a>
+                            <a href="https://github.com/yourname/ecommerce" target="_blank"
+                                class="inline-block px-4 py-2 border-2 border-[--color-text] text-[--color-text] dark:border-[--color-muted-text] dark:text-[--color-muted-text] rounded-lg hover:bg-[--color-text] hover:text-white dark:hover:bg-[--color-muted-text] dark:hover:text-[--color-text] transition-colors duration-300 ml-2">Code</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact-section-desktop"
+            class="py-12 invisible text-center opacity-0 translate-y-10 transition-all duration-700">
+            <h2 class="section-title mb-12">Let's Talk</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div
+                    class="bg-[--color-card-background] dark:bg-[--color-card-background] text-[--color-text] dark:text-[--color-text] p-6 rounded-lg shadow-md h-full">
+                    <div class="text-start">
+                        <h5 class="text-xl text-[--color-secondary] font-bold mb-4">Contact Info</h5>
+                        <p class="mb-2"><i class="bi bi-envelope-fill mr-2 text-[--color-primary]"></i>
+                            yourmail@example.com
+                        </p>
+                        <p class="mb-2"><i class="bi bi-phone-fill mr-2 text-[--color-primary]"></i> +880 1234-567890
+                        </p>
+                        <p class="mb-2"><i class="bi bi-geo-alt-fill mr-2 text-[--color-primary]"></i> Dhaka, Bangladesh
+                        </p>
+                        <p><i class="bi bi-globe mr-2 text-[--color-primary]"></i> www.yourwebsite.com</p>
+                    </div>
+                </div>
+                <div
+                    class="bg-[--color-card-background] dark:bg-[--color-card-background] text-[--color-text] dark:text-[--color-text] p-6 rounded-lg shadow-md">
+                    <div class="text-start">
+                        <h5 class="text-xl text-[--color-secondary] font-bold mb-4">Send a Message</h5>
+                        <form action="" method="POST">
+                            <div class="mb-4">
+                                <label for="name-desktop" class="block text-sm font-medium">Your Name</label>
+                                <input type="text"
+                                    class="mt-1 block w-full bg-[--color-input-background] dark:bg-[--color-input-background] border border-[#a0a0a0] rounded-md shadow-sm p-2 focus:ring-[--color-secondary] focus:border-[--color-secondary] text-[--color-text] dark:text-white"
+                                    id="name-desktop" name="name" required />
+                            </div>
+                            <div class="mb-4">
+                                <label for="email-desktop" class="block text-sm font-medium">Your Email</label>
+                                <input type="email"
+                                    class="mt-1 block w-full bg-[--color-input-background] dark:bg-[--color-input-background] border border-[#a0a0a0] rounded-md shadow-sm p-2 focus:ring-[--color-secondary] focus:border-[--color-secondary] text-[--color-text] dark:text-white"
+                                    id="email-desktop" name="_replyto" required />
+                            </div>
+                            <div class="mb-4">
+                                <label for="message-desktop" class="block text-sm font-medium">Message</label>
+                                <textarea
+                                    class="mt-1 block w-full bg-[--color-input-background] dark:bg-[--color-input-background] border border-[#a0a0a0] rounded-md shadow-sm p-2 focus:ring-[--color-secondary] focus:border-[--color-secondary] text-[--color-text] dark:text-white"
+                                    id="message-desktop" rows="4" name="message" required></textarea>
+                            </div>
+                            <button type="submit"
+                                class="w-full bg-[--color-secondary] text-white font-bold py-2 rounded-lg hover:bg-[#e0985f] transition-colors duration-300">
+                                <i class="bi bi-send-fill mr-2"></i> Send Message
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer class="bg-[--color-text] text-[--color-background] py-6 mt-12 hidden md:block">
+        <div class="container mx-auto px-4 text-left">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="mb-4">
+                    <h5 class="text-[--color-secondary] text-lg font-bold mb-2">About Me</h5>
+                    <p class="text-[--color-muted-text]">I am a passionate web developer specialized in Laravel, React,
+                        and
+                        data-driven applications. Let's build something together!</p>
+                </div>
+                <div class="mb-4">
+                    <h6 class="text-[--color-secondary] text-lg font-bold mb-2">Quick Links</h6>
+                    <ul class="space-y-1">
+                        <li><a href="#about-section-desktop"
+                                class="text-[--color-muted-text] hover:text-[--color-secondary] transition-colors duration-300">About</a>
+                        </li>
+                        <li><a href="#projects-section-desktop"
+                                class="text-[--color-muted-text] hover:text-[--color-secondary] transition-colors duration-300">Projects</a>
+                        </li>
+                        <li><a href="#skills-section-desktop"
+                                class="text-[--color-muted-text] hover:text-[--color-secondary] transition-colors duration-300">Skills</a>
+                        </li>
+                        <li><a href="#contact-section-desktop"
+                                class="text-[--color-muted-text] hover:text-[--color-secondary] transition-colors duration-300">Contact</a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="mb-4">
+                    <h6 class="text-[--color-secondary] text-lg font-bold mb-2">Follow Me</h6>
+                    <a href="#" class="text-white hover:text-[--color-secondary] transition-colors duration-300 mr-3"><i
+                            class="bi bi-facebook"></i></a>
+                    <a href="#" class="text-white hover:text-[--color-secondary] transition-colors duration-300 mr-3"><i
+                            class="bi bi-github"></i></a>
+                    <a href="#" class="text-white hover:text-[--color-secondary] transition-colors duration-300 mr-3"><i
+                            class="bi bi-linkedin"></i></a>
+                    <a href="#" class="text-white hover:text-[--color-secondary] transition-colors duration-300"><i
+                            class="bi bi-envelope-fill"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="text-center text-[--color-muted-text] border-t border-[#4a4a4a] pt-4 mt-4 text-sm">
+            &copy; 2025. All rights reserved.
+        </div>
+    </footer>
+
+    <script>
+        // Mobile tab switching function (existing code)
+        function switchTab(tab) {
+            document.querySelectorAll('.bottom-nav-btn').forEach(btn => btn.classList.remove('active'));
+            const btnElement = document.getElementById('btn-' + tab);
+            if (btnElement) {
+                btnElement.classList.add('active');
+            }
+
+            document.querySelectorAll('.tab-content').forEach(div => {
+                div.classList.add('hidden');
+                div.classList.remove('active');
+            });
+
+            const activeTab = document.getElementById(tab);
+            if (activeTab) {
+                activeTab.classList.remove('hidden');
+                activeTab.classList.add('active');
+
+                if (tab === 'skills-section') {
+                    setTimeout(() => {
+                        animateProgressBars();
+                    }, 100);
+                }
+            }
+        }
+
+        // Looping Typewriter effect (existing code)
+        function typeWriter(id, text, i = 0, isDeleting = false) {
+            const element = document.getElementById(id);
+            if (!element) return;
+            const speed = isDeleting ? 50 : 150;
+
+            if (!isDeleting) {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    setTimeout(() => typeWriter(id, text, i + 1, false), speed);
+                } else {
+                    setTimeout(() => typeWriter(id, text, i, true), 1000);
+                }
+            } else {
+                if (i > 0) {
+                    element.innerHTML = text.substring(0, i - 1);
+                    setTimeout(() => typeWriter(id, text, i - 1, true), speed);
+                } else {
+                    setTimeout(() => typeWriter(id, text, 0, false), 500);
+                }
+            }
+        }
+
+        // Progress bar animation (existing code)
+        function animateProgressBars() {
+            const progressBars = document.querySelectorAll(".progress-bar");
+            progressBars.forEach((bar) => {
+                const value = bar.getAttribute("data-value");
+                if (value && bar.style.width === "0%") {
+                    bar.style.width = value + "%";
+                }
+            });
+        }
+
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+
+        function toggleDarkMode() {
+            const htmlEl = document.documentElement;
+            const isDark = htmlEl.classList.contains('dark');
+            if (isDark) {
+                htmlEl.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+                updateDarkModeIcon(false);
+
+            } else {
+                htmlEl.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+                updateDarkModeIcon(true);
+            }
+        }
+
+        // Function to update the icon based on the current mode
+        function updateDarkModeIcon(isDarkMode) {
+            const mobileIcon = document.getElementById('btn-dark-mode-floating').querySelector('i');
+            const desktopIcon = document.querySelector('nav button i');
+
+            if (isDarkMode) {
+                if (mobileIcon) {
+                    mobileIcon.classList.remove('bi-moon');
+                    mobileIcon.classList.add('bi-sun');
+                }
+                if (desktopIcon) {
+                    desktopIcon.classList.remove('bi-moon');
+                    desktopIcon.classList.add('bi-sun');
+                }
+            } else {
+                if (mobileIcon) {
+                    mobileIcon.classList.remove('bi-sun');
+                    mobileIcon.classList.add('bi-moon');
+                }
+                if (desktopIcon) {
+                    desktopIcon.classList.remove('bi-sun');
+                    desktopIcon.classList.add('bi-moon');
+                }
+            }
+        }
+
+        // Initialize dark mode based on system preference or saved preference
+        function initializeDarkMode() {
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const htmlElement = document.documentElement;
+
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                htmlElement.classList.add('dark');
+                updateDarkModeIcon(true);
+            } else {
+                htmlElement.classList.remove('dark');
+                updateDarkModeIcon(false);
+            }
+        }
+
+        // Initialize when DOM is loaded (modified)
+        window.addEventListener("DOMContentLoaded", () => {
+            initializeDarkMode(); // New function to handle initial mode
+            typeWriter("type", "I am a Developer");
+            typeWriter("type-mobile", "I am a Developer");
+
+            const sections = document.querySelectorAll('section');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.remove('invisible', 'opacity-0', 'translate-y-10');
+                        entry.target.classList.add('visible', 'opacity-100', 'translate-y-0');
+
+                        if (entry.target.id === 'skills-section-desktop') {
+                            setTimeout(() => {
+                                animateProgressBars();
+                            }, 300);
+                        }
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.2
+            });
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+
+            window.addEventListener("scroll", () => {
+                const progressBars = document.querySelectorAll(".progress-bar");
+                progressBars.forEach((bar) => {
+                    const value = bar.getAttribute("data-value");
+                    const rect = bar.getBoundingClientRect();
+                    const isVisible = rect.top >= 0 && rect.bottom <= window.innerHeight;
+                    if (isVisible && bar.style.width === "0%") {
+                        bar.style.width = value + "%";
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>
